@@ -7,7 +7,7 @@ the `main` branch.
 
 ## Report a vulnerability
 
-Email [info@disc-tools.de](mailto:info@disc-tools.de) with the subject
+Email [support@disc-tools.de](mailto:support@disc-tools.de) with the subject
 `Security report: Developer Portal`. Include the affected URL or
 component, the potential impact, and enough detail for the team to
 investigate. Redact API tokens, session credentials, and personal data.
