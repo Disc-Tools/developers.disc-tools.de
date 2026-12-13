@@ -26,7 +26,7 @@
             const row = rows.insertRow();
             const values = isUsage
                 ? [item.day, item.total, ((item.total - item.failed) / item.total * 100).toFixed(1) + '%']
-                : [totalCount - row.sectionRowIndex, date.format(new Date(item.created_at)), item.token_name, 'POST /api/v1/link-cleaner', item.status, item.duration_ms + ' ms', item.id];
+                : [totalCount - row.sectionRowIndex, date.format(new Date(item.created_at)), item.token_name, item.endpoint || 'POST /api/v1/link-cleaner', item.status, item.duration_ms + ' ms', item.id];
             for (const value of values) row.insertCell().textContent = value;
             if (isUsage) {
                 const link = document.createElement('a');
@@ -90,6 +90,25 @@
                 params.set('key', item.key.id);
                 link.href = '/portal/usage/?' + params;
                 link.textContent = item.key.name;
+                const isFiltered = selectedKey === String(item.key.id);
+                link.title = isFiltered
+                    ? 'Showing only this key — click to show all keys'
+                    : 'Show usage for this key only';
+                if (isFiltered) link.setAttribute('aria-current', 'true');
+                // Apply the filter in place instead of reloading the
+                // page: a reload with identical-looking data (e.g. 0
+                // requests) reads as a dead click. Clicking the
+                // filtered key again clears the filter.
+                link.addEventListener('click', event => {
+                    event.preventDefault();
+                    const filters = new URLSearchParams(page.filters);
+                    if (isFiltered) filters.delete('key');
+                    else filters.set('key', item.key.id);
+                    const keySelect = form.elements.namedItem('key');
+                    if (keySelect) keySelect.value = filters.get('key') || '';
+                    history.replaceState(null, '', '?' + filters);
+                    start(filters);
+                });
                 name.append(link);
                 row.append(name);
                 const used = lastUsed.get(String(item.key.id));
@@ -98,7 +117,9 @@
                     row.insertCell().textContent = value;
                 }
             }
-            byKeyStatus.textContent = '';
+            byKeyStatus.textContent = selectedKey
+                ? 'Filtered by this key. Click the key name again to show all keys.'
+                : '';
         } catch {
             if (page === current) byKeyStatus.textContent = 'Couldn’t load per-key usage. Daily totals above are still current.';
         }
