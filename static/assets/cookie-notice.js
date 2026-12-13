@@ -94,17 +94,20 @@
         if (choice.advertising) loadAdSense();
     }
 
+    let dismissTimer;
+
     function closeBanner(banner) {
+        preferences?.setAttribute('aria-expanded', 'false');
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             banner.remove();
-            notice = null;
+            if (notice === banner) notice = null;
             return;
         }
         banner.classList.add('cookie-notice-dismissing');
-        window.setTimeout(() => {
+        dismissTimer = window.setTimeout(() => {
             banner.remove();
-            notice = null;
-        }, 240);
+            if (notice === banner) notice = null;
+        }, 250);
     }
 
     function saveChoice(banner, next) {
@@ -125,7 +128,15 @@
     }
 
     function openBanner() {
-        if (notice) return;
+        if (notice) {
+            // Reopened mid-dismiss: cancel the exit instead of rebuilding.
+            if (notice.classList.contains('cookie-notice-dismissing')) {
+                window.clearTimeout(dismissTimer);
+                notice.classList.remove('cookie-notice-dismissing');
+                preferences?.setAttribute('aria-expanded', 'true');
+            }
+            return;
+        }
         const banner = document.createElement('aside');
         banner.className = 'cookie-notice';
         banner.setAttribute('aria-labelledby', 'cookie-notice-title');
@@ -176,9 +187,15 @@
         });
         document.body.append(banner);
         notice = banner;
+        preferences?.setAttribute('aria-expanded', 'true');
     }
 
-    preferences?.addEventListener('click', openBanner);
+    preferences?.setAttribute('aria-expanded', 'false');
+    preferences?.addEventListener('click', () => {
+        // Toggle closed without saving or changing the stored choice.
+        if (notice && !notice.classList.contains('cookie-notice-dismissing')) closeBanner(notice);
+        else openBanner();
+    });
     applyChoice();
     if (!saved) openBanner();
 })();

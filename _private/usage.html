@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#14151c">
     <link rel="icon" type="image/svg+xml" href="/static/assets/img/logo.svg">
     <title>Usage | Disc-Tools</title>
-    <link rel="stylesheet" href="/static/assets/developers.css?v=42">
+    <link rel="stylesheet" href="/static/assets/developers.css?v=52">
 </head>
 <body class="portal-page">
     <header class="site-header">
@@ -40,7 +40,7 @@
             <details class="sidebar-group" data-sidebar-group="api">
                 <summary>API</summary>
                 <a href="/portal/api-tokens/"><svg class="portal-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a5 5 0 0 1-6.8 4.7L6 21H3v-3l2-2h2v-2l3.3-3.2A5 5 0 1 1 21 8Z"/><circle cx="16.5" cy="7.5" r="1"/></svg>API tokens</a>
-                <a href="/portal/documentation/"><svg class="portal-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg>Documentation</a>
+                <a href="https://docs.disc-tools.de/"><svg class="portal-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg>Documentation</a>
                 <a href="/portal/playground/"><svg class="portal-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6-6 6 6 6m6-12 6 6-6 6"/></svg>API Playground</a>
             </details>
             <details class="sidebar-group" data-sidebar-group="monitoring" open>
@@ -51,26 +51,59 @@
             </details>
             <a class="sidebar-home" href="/"><svg class="portal-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v12h14V9m-9 12v-6h4v6"/></svg>Back to home</a>
         </nav>
-        <main class="portal-main" data-activity="usage">
-            <div class="portal-intro"><h1>Usage</h1></div>
+        <main class="portal-main dashboard" data-activity="usage">
+            <div class="portal-intro">
+                <h1>Usage</h1>
+                <p>Requests, success rate, and errors for your API keys.</p>
+            </div>
             <form class="activity-filters" id="activity-filters">
                 <label>Period <select name="period"><option value="1d">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option></select></label>
                 <label>API key <select name="key"><option value="">All keys</option></select></label>
                 <button class="token-action" type="submit">Apply filters</button>
             </form>
             <p id="activity-status" role="status">Loading activity…</p>
-            <div class="token-table-scroll" tabindex="0" role="region" aria-label="API activity">
-                <table class="token-table" aria-label="Usage">
-                    <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Requests</th><th scope="col">Success rate</th><th scope="col">Errors</th></tr></thead>
-                    <tbody id="activity-rows"></tbody>
-                </table>
-            </div>
+            <section class="overview-section" aria-labelledby="usage-summary-title">
+                <div class="overview-heading">
+                    <h2 id="usage-summary-title">Summary</h2>
+                    <a href="/portal/request-logs/">View logs</a>
+                </div>
+                <dl class="overview-stats" id="usage-summary" hidden>
+                    <div><dt>Requests</dt><dd id="usage-total"></dd></div>
+                    <div><dt>Success rate</dt><dd id="usage-success"></dd></div>
+                    <div><dt>Errors</dt><dd id="usage-errors"></dd></div>
+                </dl>
+            </section>
+            <section class="overview-section" aria-labelledby="usage-by-key-title">
+                <div class="overview-heading">
+                    <h2 id="usage-by-key-title">By API key</h2>
+                    <a href="/portal/api-tokens/">Manage keys</a>
+                </div>
+                <p id="usage-by-key-status" role="status">Loading per-key usage…</p>
+                <div class="token-table-scroll" tabindex="0" role="region" aria-label="Usage by API key">
+                    <table class="token-table" aria-label="Usage by API key">
+                        <thead><tr><th scope="col">API key</th><th scope="col">Requests</th><th scope="col">Errors</th><th scope="col">Success rate</th><th scope="col">Last used</th></tr></thead>
+                        <tbody id="usage-by-key-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="overview-section" id="usage-daily" aria-labelledby="usage-daily-title" hidden>
+                <div class="overview-heading">
+                    <h2 id="usage-daily-title">Daily</h2>
+                    <a href="/portal/request-logs/">View logs</a>
+                </div>
+                <div class="token-table-scroll" tabindex="0" role="region" aria-label="API activity">
+                    <table class="token-table" aria-label="Usage">
+                        <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Requests</th><th scope="col">Success rate</th><th scope="col">Errors</th></tr></thead>
+                        <tbody id="activity-rows"></tbody>
+                    </table>
+                </div>
+            </section>
             <p id="login-status" role="status"></p>
         </main>
     </div>
     <script defer src="/static/assets/sidebar.js"></script>
     <script defer src="/static/assets/account.js?v=8"></script>
-    <script defer src="/static/assets/activity.js?v=4"></script>
-    <script defer src="/static/assets/cookie-notice.js?v=7"></script>
+    <script defer src="/static/assets/activity.js?v=6"></script>
+    <script defer src="/static/assets/cookie-notice.js?v=8"></script>
 </body>
 </html>

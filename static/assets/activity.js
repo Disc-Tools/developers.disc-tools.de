@@ -40,6 +40,70 @@
         }
     }
 
+    function totals(daily) {
+        const total = daily.reduce((sum, item) => sum + item.total, 0);
+        const failed = daily.reduce((sum, item) => sum + item.failed, 0);
+        return { total, failed, rate: total ? ((total - failed) / total * 100).toFixed(1) + '%' : '—' };
+    }
+
+    async function renderUsageExtras(page, daily, keys) {
+        const summary = document.getElementById('usage-summary');
+        const byKeyStatus = document.getElementById('usage-by-key-status');
+        const byKeyRows = document.getElementById('usage-by-key-rows');
+        if (!summary || !byKeyRows) return;
+        const all = totals(daily);
+        document.getElementById('usage-total').textContent = all.total.toLocaleString();
+        document.getElementById('usage-success').textContent = all.rate;
+        document.getElementById('usage-errors').textContent = all.failed.toLocaleString();
+        summary.hidden = false;
+        const selectedKey = page.filters.get('key');
+        const shownKeys = selectedKey ? keys.filter(key => String(key.id) === selectedKey) : keys;
+        byKeyRows.replaceChildren();
+        if (!shownKeys.length) {
+            byKeyStatus.textContent = 'No API keys yet.';
+            return;
+        }
+        byKeyStatus.textContent = 'Loading per-key usage…';
+        try {
+            const [tokenData, perKey] = await Promise.all([
+                fetch('/api/auth/developer-tokens', { cache: 'no-store', signal: page.controller.signal })
+                    .then(response => response.ok ? response.json() : { tokens: [] })
+                    .catch(() => ({ tokens: [] })),
+                Promise.all(shownKeys.map(async key => {
+                    const params = new URLSearchParams({ period: page.filters.get('period') || '7d', key: key.id });
+                    const response = await fetch('/api/auth/developer-usage?' + params, {
+                        cache: 'no-store', signal: page.controller.signal
+                    });
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    return { key, ...totals(data.daily || []) };
+                }))
+            ]);
+            if (page !== current) return;
+            const lastUsed = new Map((tokenData.tokens || []).map(token => [String(token.id), token.last_used_at]));
+            for (const item of perKey.sort((a, b) => b.total - a.total)) {
+                const row = byKeyRows.insertRow();
+                const name = document.createElement('th');
+                name.scope = 'row';
+                const link = document.createElement('a');
+                const params = new URLSearchParams(page.filters);
+                params.set('key', item.key.id);
+                link.href = '/portal/usage/?' + params;
+                link.textContent = item.key.name;
+                name.append(link);
+                row.append(name);
+                const used = lastUsed.get(String(item.key.id));
+                for (const value of [item.total.toLocaleString(), item.failed.toLocaleString(), item.rate,
+                    used ? date.format(new Date(used)) : 'Not tracked yet']) {
+                    row.insertCell().textContent = value;
+                }
+            }
+            byKeyStatus.textContent = '';
+        } catch {
+            if (page === current) byKeyStatus.textContent = 'Couldn’t load per-key usage. Daily totals above are still current.';
+        }
+    }
+
     async function loadPage(page) {
         if (page.loading) return;
         const first = !page.cursor;
@@ -73,6 +137,8 @@
                 if (!key.value) key.selectedIndex = 0;
             }
             renderItems(isUsage ? daily : logs, page.filters, page.totalCount);
+            if (isUsage) document.getElementById('usage-daily').hidden = !daily.length;
+            if (isUsage && first) renderUsageExtras(page, daily, keys);
             page.cursor = nextCursor || null;
             status.textContent = rows.rows.length
                 ? (isUsage ? '' : 'Showing ' + rows.rows.length + ' matching requests' + (page.cursor ? '.' : ' · End of results.'))
