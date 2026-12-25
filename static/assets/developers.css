@@ -1,4 +1,10 @@
 @font-face {
+    font-family: "Space Grotesk";
+    src: url('/static/fonts/SpaceGrotesk/SpaceGrotesk.woff2?v=1') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+@font-face {
     font-family: Onest;
     src: url('/static/fonts/Onest/Onest.woff2') format('woff2');
     font-weight: 400 700;
@@ -17,7 +23,7 @@
     --line: #383a49;
     --text: #f7f6fa;
     --muted: #b7b8c8;
-    --accent: #bdc2ff;
+    --accent: #c4b5fd;
     --mono: ui-monospace, "Courier New", monospace;
 }
 * { box-sizing: border-box; }
@@ -715,10 +721,10 @@ button.access-badge { background: transparent; cursor: pointer; font-family: inh
 /* Disc-Tools design-system pass 2026-12-12 — append to each site's main CSS.
    Tokens aligned across sites; surgical, no layout redesign. */
 :root{
-  --dt-brand:#5865f2; --dt-brand-strong:#4752c4; --dt-accent:#9da5ff;
+  --dt-brand:#8b5cf6; --dt-brand-strong:#7c3aed; --dt-accent:#c4b5fd;
   --dt-bg:#0a0d13; --dt-surface:#12161f; --dt-border:#232c40;
   --dt-text:#edf1fa; --dt-muted:#a6b0c5;
-  --dt-radius:12px; --dt-focus:0 0 0 3px rgba(88,101,242,.55);
+  --dt-radius:12px; --dt-focus:0 0 0 3px rgba(139,92,246,.55);
   --dt-shadow:0 12px 32px rgba(16,20,48,.45);
 }
 html,body{overflow-x:clip}
@@ -752,14 +758,14 @@ small,.small{font-size:max(12px,.75rem)}
     width: max-content;
     text-align: center;
     transform: translateY(0.33em);
-    font-family: Onest, system-ui, sans-serif;
+    font-family: "Space Grotesk", system-ui, sans-serif;
     font-size: clamp(64px, 17.5vw, 320px);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
     white-space: nowrap;
-    color: rgba(140, 150, 255, 0.85);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(189, 194, 255, 0.88) 42%, rgba(130, 140, 255, 0.38));
+    color: rgba(167, 139, 250, 0.85);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(196, 181, 253, 0.88) 42%, rgba(139, 92, 246, 0.38));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -790,3 +796,38 @@ small,.small{font-size:max(12px,.75rem)}
 #cookie-preferences svg { display: block; }
 @media (max-width: 640px) { #cookie-preferences { width: 40px; height: 40px; } }
 @media (prefers-reduced-motion: reduce) { #cookie-preferences { transition: none; } #cookie-preferences:hover { transform: none; } }
+
+/* Unified footer 2026-12-24 */
+footer.ufooter{overflow:hidden;padding:56px 0 0;margin-top:auto;border-top:1px solid rgba(255,255,255,.08);background:transparent;color:#a6b0c5;font-family:Onest,system-ui,sans-serif}
+footer.ufooter .ufooter-inner{width:min(1240px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:2.1fr 1fr 1.15fr 1.15fr 1fr;gap:40px 32px;align-items:start;text-align:left}
+footer.ufooter .ufooter-brand a.ufooter-logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:700;text-decoration:none}
+footer.ufooter .ufooter-brand a.ufooter-logo img{width:28px;height:28px;display:block}
+footer.ufooter .ufooter-socials{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:20px 0 16px;padding:0;list-style:none}
+footer.ufooter .ufooter-socials a{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;border:0;background:none;border-radius:0;padding:0;color:#c6cddc;text-decoration:none;transition:color .15s}
+footer.ufooter .ufooter-socials a:hover{color:var(--u-accent,#8c96ff)}
+footer.ufooter .ufooter-socials svg{width:20px;height:20px;fill:currentColor;display:block}
+footer.ufooter .ufooter-note{margin:0 0 6px;font-size:13px;line-height:1.5;color:#8d97ab}
+footer.ufooter nav.ufooter-col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+footer.ufooter nav.ufooter-col h2{margin:2px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-family:Onest,system-ui,sans-serif}
+footer.ufooter nav.ufooter-col a{color:#a6b0c5;font-size:14px;line-height:1.4;text-decoration:none}
+footer.ufooter nav.ufooter-col a:hover{color:var(--u-accent,#8c96ff)}
+footer.ufooter .ufooter-cookie{background:none;border:0;padding:0;color:#a6b0c5;cursor:pointer;display:inline-flex}
+footer.ufooter .ufooter-cookie:hover{color:var(--u-accent,#8c96ff)}
+@media(max-width:1000px){footer.ufooter .ufooter-inner{grid-template-columns:1fr 1fr 1fr}footer.ufooter .ufooter-brand{grid-column:1/-1}}
+@media(max-width:600px){footer.ufooter{padding-top:40px}footer.ufooter .ufooter-inner{grid-template-columns:1fr 1fr;width:calc(100% - 40px)}}
+
+/* Header behaviour from disc-tools.de 2026-12-24: sticky, blur, floating pill on scroll */
+html{scroll-padding-top:96px}
+.uheader{position:sticky;top:0;z-index:50;--header-inset:max(8px,calc((100% - 1212px)/2));--header-gutter:24px;--header-easing:cubic-bezier(.22,1,.36,1);background:transparent!important;border-bottom:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.uheader::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-bottom-color:rgba(255,255,255,.08);background:rgb(18 22 31/92%);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);pointer-events:none;transition:inset 400ms var(--header-easing),border-radius 400ms var(--header-easing),border-color 400ms var(--header-easing),box-shadow 400ms var(--header-easing)}
+.uheader>*{position:relative;z-index:1;transition:width 400ms var(--header-easing),transform 400ms var(--header-easing)}
+.uheader.is-pill::before{inset:12px var(--header-inset) -8px;border-color:rgba(255,255,255,.1);border-radius:999px;box-shadow:0 16px 40px rgb(3 6 12/55%)}
+.uheader.is-pill>*{width:min(1164px,calc(100% - 2*(var(--header-inset) + var(--header-gutter))));margin-inline:auto;transform:translateY(10px)}
+@media(max-width:600px){.uheader{--header-inset:4px;--header-gutter:16px}.uheader.is-pill::before{inset:8px var(--header-inset) -6px;border-radius:20px}.uheader.is-pill>*{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.uheader::before,.uheader>*{transition:none}}
+
+/* Footer wordmark gap: tighter, uniform on all sites 2026-12-24 */
+footer.ufooter .footer-wordmark{margin-top:calc(clamp(-72px,-4.5vw,-28px) - clamp(20px,5.6vw,102px) - clamp(12px,2.5vw,40px));padding-top:0}
+
+/* Footer wordmark gap v2: tighter, uniform on all sites 2026-12-24 */
+footer.ufooter .footer-wordmark{margin-top:calc(clamp(64px,17.5vw,320px) * -0.46 + 8px);padding-top:0}

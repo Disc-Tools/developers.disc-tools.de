@@ -54,6 +54,58 @@
         return blocked;
     }
 
+    function googleCmpPresent() {
+        return typeof window.__tcfapi === 'function'
+            || !!window.googlefc
+            || !!document.querySelector('iframe[name="googlefcPresent"]');
+    }
+    // Pushing before Google's GDPR message is answered no-fills and burns
+    // the <ins> (see disc-tools.de consent-ui.js). Wait for TCF to settle.
+    function pushAdWhenConsentReady() {
+        const started = Date.now();
+        let settled = false;
+        let sawMessage = false;
+        const pushOnce = () => {
+            if (settled) return;
+            settled = true;
+            setTimeout(() => {
+                if (!choice.advertising || !ad) return;
+                ad.hidden = false;
+                try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+                catch { ad.hidden = true; }
+            }, 350);
+        };
+        const onTcData = (tcData, success) => {
+            if (!success || !tcData) return;
+            if (tcData.eventStatus === 'cmpuishown') sawMessage = true;
+            if (tcData.gdprApplies === false
+                || tcData.eventStatus === 'tcloaded'
+                || tcData.eventStatus === 'useractioncomplete') pushOnce();
+        };
+        const waitTcf = () => {
+            if (settled) return;
+            if (Date.now() - started > 120000) return;
+            try {
+                if (typeof window.__tcfapi === 'function') {
+                    window.__tcfapi('addEventListener', 2, onTcData);
+                    window.__tcfapi('ping', 2, data => {
+                        if (!data) return;
+                        if (data.gdprApplies === false) pushOnce();
+                        else if (data.displayStatus === 'visible') sawMessage = true;
+                        else if (sawMessage && data.cmpLoaded && data.displayStatus === 'hidden') pushOnce();
+                    });
+                } else if (!googleCmpPresent()) { pushOnce(); return; }
+            } catch { /* retry until deadline */ }
+            if (!settled) setTimeout(waitTcf, 1000);
+        };
+        const waitCmp = () => {
+            if (googleCmpPresent()) { waitTcf(); return; }
+            if (Date.now() - started > 3000) { pushOnce(); return; }
+            setTimeout(waitCmp, 100);
+        };
+        waitCmp();
+    }
+
     async function loadAdSense() {
         if (!ad) return;
         adEligibility ??= fetch('/api/auth/developer-profile', { cache: 'no-store' })
@@ -78,13 +130,7 @@
         script.crossOrigin = 'anonymous';
         script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6223306610300371';
         script.addEventListener('load', () => {
-            if (!choice.advertising) return;
-            ad.hidden = false;
-            try {
-                (window.adsbygoogle = window.adsbygoogle || []).push({});
-            } catch {
-                ad.hidden = true;
-            }
+            if (choice.advertising) pushAdWhenConsentReady();
         }, { once: true });
         document.head.append(script);
     }
